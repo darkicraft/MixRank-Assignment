@@ -1,28 +1,39 @@
 # MixRank Assignment
 
 ## Running the app
-```
+
+With Python:
+
+```bash
 pip install -r requirements.txt
-pytest
-fastapi dev main.py
-```
-Optionally, use Nix:
-```
-nix-shell
-pytest
 fastapi dev main.py
 ```
 
-- Main app: `http://127.0.0.1:8000`.
-- Swagger Docs: `http://127.0.0.1:8000/docs`.
-- Tests use an isolated temporary SQLite database and do not modify `data.db`.
+With Nix:
+
+```bash
+nix-shell
+fastapi dev main.py
+```
+
+- Main app: `http://127.0.0.1:8000`
+- Swagger Docs: `http://127.0.0.1:8000/docs`
+- The frontend is served at `/`.
+
+## Running tests
+
+```bash
+pytest
+```
+
+Tests use an isolated temporary SQLite database and do not modify `data.db`.
 
 ## Future Optimizations
 
 - Add an index to `app_sdk` table.
-- Paginate the `/examples` endpoint.
 - Memoize (cache) service functions.
-- Move `matrix` aggregation into SQLite.
+- Move aggregation and filtering logic into SQLite.
+- Paginate the `/examples` endpoint.
 
 ## AI disclosure
 
