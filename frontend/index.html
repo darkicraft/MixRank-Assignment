@@ -1,0 +1,925 @@
+<!doctype html>
+<!-- AI-generated -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MixRank Assignment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #eef2f5;
+    --surface: #ffffff;
+    --surface-soft: #f5f8fa;
+    --ink: #10212b;
+    --muted: #52616e;
+    --line: #d6dfe5;
+    --line-strong: #b8c7d1;
+    --brand: #0f3f52;
+    --brand-soft: #e6eff3;
+    --accent: #d8562f;
+    --focus: #166b88;
+    --radius: 10px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { color-scheme: light; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Public Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input { font: inherit; }
+
+  ::selection { background: #b9dce8; color: var(--ink); }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .topbar {
+    background: var(--brand);
+    color: #fff;
+    border-bottom: 1px solid #0a2f3e;
+  }
+
+  .topbar-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 26px 24px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 14px 28px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(1.45rem, 2.6vw, 1.9rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .page {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 22px 24px 48px;
+  }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: 264px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  .panel {
+    min-width: 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .panel-head h2 {
+    margin: 0;
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  .panel-body {
+    padding: 16px 18px 18px;
+  }
+
+  .controls {
+    position: sticky;
+    top: 18px;
+    max-height: calc(100vh - 36px);
+    overflow: auto;
+  }
+
+  .controls .panel-head {
+    padding-bottom: 12px;
+  }
+
+  .selection-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .count {
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .text-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--brand);
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: #9cb8c5;
+    text-underline-offset: 2px;
+  }
+
+  .text-button:hover {
+    color: var(--ink);
+    text-decoration-color: currentColor;
+  }
+
+  .picker {
+    display: grid;
+    gap: 2px;
+  }
+
+  .picker-status {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.84rem;
+  }
+
+  .sdk-option {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 34px;
+    padding: 5px 7px;
+    border-radius: 6px;
+    color: #263844;
+    cursor: pointer;
+    font-size: 0.86rem;
+    transition: background-color 0.12s ease;
+  }
+
+  .sdk-option:hover {
+    background: var(--surface-soft);
+  }
+
+  .sdk-option.selected {
+    background: var(--brand-soft);
+    color: #0b2d3c;
+    font-weight: 600;
+  }
+
+  .sdk-option input {
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    accent-color: var(--brand);
+    cursor: pointer;
+  }
+
+  .divider {
+    height: 1px;
+    margin: 14px 0;
+    background: var(--line);
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    cursor: pointer;
+  }
+
+  .toggle-row input {
+    width: 15px;
+    height: 15px;
+    margin: 2px 0 0;
+    accent-color: var(--brand);
+    cursor: pointer;
+  }
+
+  .toggle-title {
+    display: block;
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+
+  .status {
+    min-height: 1.3em;
+    margin: 12px 0 0;
+    color: #8b3c23;
+    font-size: 0.78rem;
+  }
+
+  .content {
+    display: grid;
+    gap: 20px;
+    min-width: 0;
+  }
+
+  .matrix-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 18px;
+  }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--muted);
+    font-size: 0.74rem;
+    white-space: nowrap;
+  }
+
+  .legend-scale {
+    width: 80px;
+    height: 7px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, hsl(193 52% 96%), hsl(193 52% 54%));
+    border: 1px solid var(--line);
+  }
+
+  .grid {
+    padding: 16px 18px 18px;
+    overflow-x: auto;
+  }
+
+  .empty-state {
+    display: grid;
+    place-items: center;
+    min-height: 190px;
+    padding: 24px;
+    border: 1px dashed var(--line-strong);
+    border-radius: 7px;
+    background: var(--surface-soft);
+    color: var(--muted);
+    font-size: 0.88rem;
+    text-align: center;
+  }
+
+  table {
+    width: 100%;
+    min-width: max-content;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  th, td {
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    text-align: center;
+  }
+
+  tr > :last-child { border-right: 0; }
+  tbody tr:last-child > * { border-bottom: 0; }
+
+  thead th {
+    padding: 9px 12px;
+    background: var(--surface-soft);
+    color: #394a56;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.25;
+    vertical-align: bottom;
+    max-width: 138px;
+  }
+
+  thead th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    min-width: 126px;
+    max-width: 126px;
+    border-right: 1px solid var(--line-strong);
+    color: var(--muted);
+    font-weight: 500;
+    text-align: left;
+  }
+
+  tbody th {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    min-width: 126px;
+    max-width: 156px;
+    padding: 9px 12px;
+    border-right: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: #243642;
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: left;
+  }
+
+  tbody tr.outside-row > * {
+    border-top: 2px solid var(--line-strong);
+  }
+
+  thead th.outside-col,
+  tbody td.outside-col {
+    border-left: 2px solid var(--line-strong);
+  }
+
+  td {
+    min-width: 74px;
+    height: 54px;
+    padding: 8px 10px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.88rem;
+    font-weight: 600;
+    transition: box-shadow 0.12s ease, filter 0.12s ease;
+  }
+
+  td.clickable {
+    cursor: pointer;
+  }
+
+  td.clickable:hover {
+    box-shadow: inset 0 0 0 2px rgba(15, 63, 82, 0.55);
+    filter: saturate(1.05);
+  }
+
+  td.clickable:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 3px var(--focus);
+  }
+
+  td.selected {
+    box-shadow: inset 0 0 0 3px var(--accent);
+  }
+
+  td.corner-cell {
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .examples-body {
+    min-height: 84px;
+    padding: 16px 18px 18px;
+  }
+
+  .placeholder {
+    margin: 0;
+    padding: 20px;
+    border: 1px dashed var(--line-strong);
+    border-radius: 7px;
+    background: var(--surface-soft);
+    color: var(--muted);
+    font-size: 0.86rem;
+  }
+
+  .examples-result {
+    display: grid;
+    gap: 12px;
+  }
+
+  .examples-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 12px;
+  }
+
+  .examples-meta h3 {
+    margin: 0;
+    font-size: 0.96rem;
+    font-weight: 700;
+  }
+
+  .examples-count {
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .apps {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 0 20px;
+    max-height: 320px;
+    margin: 0;
+    padding: 0;
+    overflow: auto;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+
+  .apps li {
+    padding: 8px 2px;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.84rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .apps.has-more {
+    padding-bottom: 6px;
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 30px), transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 30px), transparent 100%);
+  }
+
+  .pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .pager-note {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.76rem;
+  }
+
+  .pager-controls {
+    display: flex;
+    gap: 6px;
+  }
+
+  .pager-button {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--brand);
+    cursor: pointer;
+    transition: background-color 0.12s ease, border-color 0.12s ease;
+  }
+
+  .pager-button:hover:not(:disabled) {
+    background: var(--brand-soft);
+    border-color: #9cb8c5;
+  }
+
+  .pager-button:disabled {
+    color: #9aabb5;
+    border-color: var(--line);
+    cursor: default;
+    opacity: 0.65;
+  }
+
+  .pager-button svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  [hidden] { display: none !important; }
+
+  @media (max-width: 860px) {
+    .workspace { grid-template-columns: minmax(0, 1fr); }
+    .controls { position: static; max-height: none; overflow: visible; }
+    .picker { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 10px; }
+  }
+
+  @media (max-width: 560px) {
+    .topbar-inner { padding: 18px 16px 16px; }
+    .page { padding: 14px 16px 32px; }
+    .panel-head, .panel-body, .grid, .examples-body { padding-left: 14px; padding-right: 14px; }
+    .sdk-option { min-height: 32px; padding: 4px 5px; gap: 7px; font-size: 0.8rem; }
+    .legend { display: none; }
+    td { min-width: 66px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <h1>MixRank Assignment</h1>
+  </div>
+</header>
+
+<main class="page">
+  <div class="workspace">
+    <aside class="panel controls" aria-label="Matrix controls">
+      <div class="panel-head">
+        <h2>SDKs</h2>
+        <div class="selection-meta">
+          <span id="selection-count" class="count">0 / 8</span>
+          <button id="clear" class="text-button" type="button" hidden>Clear</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div id="picker" class="picker">
+          <p class="picker-status">Loading SDKs…</p>
+        </div>
+        <div class="divider"></div>
+        <label class="toggle-row" for="percent">
+          <input type="checkbox" id="percent">
+          <span>
+            <span class="toggle-title">Show row percentages</span>
+          </span>
+        </label>
+        <p id="message" class="status" role="status" aria-live="polite"></p>
+      </div>
+    </aside>
+
+    <div class="content">
+      <section class="panel" aria-labelledby="matrix-title">
+        <div class="panel-head matrix-head">
+          <h2 id="matrix-title">Transition matrix</h2>
+          <div class="legend" aria-hidden="true">
+            <span>Fewer</span>
+            <span class="legend-scale"></span>
+            <span>More</span>
+          </div>
+        </div>
+        <div id="grid" class="grid"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="examples-title">
+        <div class="panel-head">
+          <h2 id="examples-title">Example apps</h2>
+        </div>
+        <div id="examples" class="examples-body" aria-live="polite">
+          <p class="placeholder">Click a cell in the matrix to see example apps.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script>
+const DEFAULT_LABELS = ["Stripe", "PayPal", "Braintree"];
+const MAX_SDKS = 8;
+const MAX_EXAMPLES = 200;
+
+const picker = document.getElementById("picker");
+const selectionCount = document.getElementById("selection-count");
+const clearButton = document.getElementById("clear");
+const percent = document.getElementById("percent");
+const message = document.getElementById("message");
+const grid = document.getElementById("grid");
+const examples = document.getElementById("examples");
+
+let clicks = 0;          // same trick for example replies
+let data = null;         // last matrix from the API
+let latest = 0;          // lets us ignore replies that arrive late
+let selectedCell = null; // [row, column] currently being inspected
+
+function ticked() {
+  return [...picker.querySelectorAll("input:checked")].map(box => box.value);
+}
+
+function updateSelectionUi() {
+  const count = ticked().length;
+  selectionCount.textContent = `${count} / ${MAX_SDKS}`;
+  clearButton.hidden = count === 0;
+}
+
+async function getJSON(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("Request failed: " + response.status);
+  return response.json();
+}
+
+async function loadSdks() {
+  const { sdks } = await getJSON("/sdks");
+  picker.textContent = "";
+
+  const sorted = [...sdks].sort((a, b) => a.label.localeCompare(b.label));
+  const defaults = new Set(DEFAULT_LABELS);
+
+  for (const sdk of sorted) {
+    const label = document.createElement("label");
+    label.className = "sdk-option";
+
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.value = sdk.id;
+    box.checked = defaults.has(sdk.label) && ticked().length < MAX_SDKS;
+
+    const name = document.createElement("span");
+    name.textContent = sdk.label;
+
+    box.onchange = () => {
+      if (ticked().length > MAX_SDKS) {
+        box.checked = false;
+        message.textContent = `You can compare up to ${MAX_SDKS} SDKs at once.`;
+        return;
+      }
+      label.classList.toggle("selected", box.checked);
+      updateSelectionUi();
+      loadMatrix();
+    };
+
+    if (box.checked) label.classList.add("selected");
+    label.append(box, name);
+    picker.append(label);
+  }
+  updateSelectionUi();
+}
+
+async function loadMatrix() {
+  const mine = ++latest;
+  const ids = ticked();
+  const query = ids.map(id => "sdk=" + id).join("&");
+  data = null;
+  selectedCell = null;
+  clicks++;
+  message.textContent = "";
+  showExamplesPlaceholder();
+  draw();
+
+  if (!query) return;
+  try {
+    const result = await getJSON("/matrix?" + query);
+    if (mine !== latest) return;
+    data = { ...result, ids, query };
+    draw();
+  } catch (error) {
+    if (mine === latest) message.textContent = "Couldn't load the matrix. Try again.";
+  }
+}
+
+function showExamplesPlaceholder() {
+  const placeholder = document.createElement("p");
+  placeholder.className = "placeholder";
+  placeholder.textContent = "Click a cell in the matrix to see example apps.";
+  examples.replaceChildren(placeholder);
+}
+
+async function loadExamples(r, c, selectedTd) {
+  const mine = ++clicks;
+  const { labels, ids, query } = data;
+  let url = "/examples?" + query;
+  // the last row and column are "Not in selection", so send nothing for them
+  if (r < ids.length) url += "&from=" + ids[r];
+  if (c < ids.length) url += "&to=" + ids[c];
+  const title = labels[r] + " → " + labels[c];
+
+  selectedCell = [r, c];
+  grid.querySelectorAll("td.selected").forEach(td => td.classList.remove("selected"));
+  if (selectedTd) selectedTd.classList.add("selected");
+
+  const loading = document.createElement("p");
+  loading.className = "placeholder";
+  loading.textContent = "Loading example apps…";
+  examples.replaceChildren(loading);
+
+  try {
+    const result = await getJSON(url);
+    if (mine !== clicks) return;
+    renderExamples(title, result.labels);
+  } catch (error) {
+    if (mine === clicks) {
+      const failed = document.createElement("p");
+      failed.className = "placeholder";
+      failed.textContent = "Couldn't load example apps. Try again.";
+      examples.replaceChildren(failed);
+    }
+  }
+}
+
+function renderExamples(title, names) {
+  const wrap = document.createElement("div");
+  wrap.className = "examples-result";
+
+  const meta = document.createElement("div");
+  meta.className = "examples-meta";
+  const heading = document.createElement("h3");
+  heading.textContent = title;
+  const count = document.createElement("span");
+  count.className = "examples-count";
+  count.textContent = `${names.length.toLocaleString()} ${names.length === 1 ? "app" : "apps"}`;
+  meta.append(heading, count);
+  wrap.append(meta);
+
+  if (!names.length) {
+    const empty = document.createElement("p");
+    empty.className = "placeholder";
+    empty.textContent = "No apps in this square.";
+    wrap.append(empty);
+    examples.replaceChildren(wrap);
+    return;
+  }
+
+  const total = names.length;
+  const totalPages = Math.ceil(total / MAX_EXAMPLES);
+  let page = 0;
+
+  const list = document.createElement("ul");
+  list.className = "apps";
+  wrap.append(list);
+
+  if (total <= MAX_EXAMPLES) {
+    for (const name of names) {
+      const item = document.createElement("li");
+      item.textContent = name;
+      list.append(item);
+    }
+    examples.replaceChildren(wrap);
+    return;
+  }
+
+  const pager = document.createElement("div");
+  pager.className = "pager";
+  const note = document.createElement("p");
+  note.className = "pager-note";
+  const controls = document.createElement("div");
+  controls.className = "pager-controls";
+
+  const makeButton = (label, path) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "pager-button";
+    button.setAttribute("aria-label", label);
+    button.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${path}"/></svg>`;
+    return button;
+  };
+  const prev = makeButton("Previous apps", "M10 3 5 8l5 5");
+  const next = makeButton("Next apps", "M6 3l5 5-5 5");
+  controls.append(prev, next);
+  pager.append(note, controls);
+  wrap.append(pager);
+
+  const renderPage = () => {
+    const start = page * MAX_EXAMPLES;
+    const end = Math.min(start + MAX_EXAMPLES, total);
+    list.replaceChildren();
+    for (const name of names.slice(start, end)) {
+      const item = document.createElement("li");
+      item.textContent = name;
+      list.append(item);
+    }
+    list.classList.toggle("has-more", page < totalPages - 1);
+    note.textContent = page === 0
+      ? `Showing the first ${end.toLocaleString()} of ${total.toLocaleString()} apps.`
+      : `Showing ${(start + 1).toLocaleString()}–${end.toLocaleString()} of ${total.toLocaleString()} apps.`;
+    prev.disabled = page === 0;
+    next.disabled = page === totalPages - 1;
+    list.scrollTop = 0;
+  };
+
+  prev.onclick = () => {
+    if (page > 0) {
+      page--;
+      renderPage();
+    }
+  };
+  next.onclick = () => {
+    if (page < totalPages - 1) {
+      page++;
+      renderPage();
+    }
+  };
+
+  renderPage();
+  examples.replaceChildren(wrap);
+}
+
+function cell(row, tag, text) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  row.append(element);
+  return element;
+}
+
+function heatColor(strength) {
+  const lightness = 96 - strength * 42;
+  return `hsl(193 52% ${lightness.toFixed(1)}%)`;
+}
+
+function draw() {
+  const scrollLeft = grid.scrollLeft;
+  const scrollTop = grid.scrollTop;
+  grid.textContent = "";
+  if (!data) {
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    empty.textContent = ticked().length
+      ? "Loading matrix…"
+      : "Select at least one SDK to build the matrix.";
+    grid.append(empty);
+    return;
+  }
+
+  const { labels, values } = data;
+  const n = labels.length;
+  const table = document.createElement("table");
+  const thead = document.createElement("thead");
+  const head = document.createElement("tr");
+
+  const corner = cell(head, "th", "From ↓ / To →");
+  corner.scope = "col";
+  labels.forEach((name, index) => {
+    const th = cell(head, "th", name);
+    th.scope = "col";
+    if (index === n - 1) th.classList.add("outside-col");
+  });
+  thead.append(head);
+  table.append(thead);
+
+  const tbody = document.createElement("tbody");
+
+  // the bottom-right corner is huge, so leave it out of the shading
+  const biggest = Math.max(1, ...values.slice(0, -1));
+
+  for (let r = 0; r < n; r++) {
+    const row = document.createElement("tr");
+    if (r === n - 1) row.classList.add("outside-row");
+    const rowHead = cell(row, "th", labels[r]);
+    rowHead.scope = "row";
+    const numbers = values.slice(r * n, r * n + n);
+    const total = numbers.reduce((a, b) => a + b, 0);
+    numbers.forEach((value, c) => {
+      const share = total ? value / total : 0;
+      const text = percent.checked ? Math.round(share * 100) + "%" : value.toLocaleString();
+      const td = cell(row, "td", text);
+      if (c === n - 1) td.classList.add("outside-col");
+      const isCorner = r === n - 1 && c === n - 1;
+      const strength = percent.checked ? share : (isCorner ? 0 : value / biggest);
+      if (strength > 0) td.style.background = heatColor(strength);
+
+      td.classList.add("clickable");
+      if (isCorner) {
+        td.classList.add("corner-cell");
+        td.title = "Apps outside the selected SDKs";
+      } else {
+        td.title = `${labels[r]} → ${labels[c]}: ${value.toLocaleString()} apps`;
+      }
+      if (selectedCell && selectedCell[0] === r && selectedCell[1] === c) {
+        td.classList.add("selected");
+      }
+      td.tabIndex = 0;
+      td.setAttribute("aria-label", `${labels[r]} to ${labels[c]}: ${value.toLocaleString()} apps. Show examples.`);
+      td.onclick = () => loadExamples(r, c, td);
+      td.onkeydown = event => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          loadExamples(r, c, td);
+        }
+      };
+      row.append(td);
+    });
+    tbody.append(row);
+  }
+  table.append(tbody);
+  grid.append(table);
+  grid.scrollLeft = scrollLeft;
+  grid.scrollTop = scrollTop;
+}
+
+percent.onchange = draw;
+
+clearButton.onclick = () => {
+  picker.querySelectorAll("input:checked").forEach(box => {
+    box.checked = false;
+    box.closest(".sdk-option").classList.remove("selected");
+  });
+  updateSelectionUi();
+  loadMatrix();
+};
+
+loadSdks()
+  .then(() => loadMatrix())
+  .catch(error => {
+    picker.textContent = "";
+    const failed = document.createElement("p");
+    failed.className = "picker-status";
+    failed.textContent = "Couldn't load SDKs. Refresh to try again.";
+    picker.append(failed);
+  });
+</script>
+</body>
+</html>
