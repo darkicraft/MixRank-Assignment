@@ -66,41 +66,73 @@ def get_matrix(sdk_ids: list[int]):
 
     sdk_index = {sdk_id: i for i, sdk_id in enumerate(sdk_ids)}
     matrix_n = len(sdk_ids) + 1
+    outside = matrix_n - 1
     matrix = [0] * (matrix_n * matrix_n)
+
+    def add(from_sdk: int | None, to_sdk: int | None):
+        row = outside if from_sdk is None else sdk_index[from_sdk]
+        col = outside if to_sdk is None else sdk_index[to_sdk]
+        matrix[row * matrix_n + col] += 1
+
     for app in apps.values():
-        for id in app["has"]:
-            i = sdk_index[id]
-            j = sdk_index[id]
-            matrix[i * matrix_n + j] = matrix[i * matrix_n + j] + 1
+        has = app["has"]
+        had = app["had"]
 
-        if len(app["had"]) > 0 and len(app["has"]) > 0:
-            for id_had in app["had"]:
-                for id_has in app["has"]:
-                    i = sdk_index[id_had]
-                    j = sdk_index[id_has]
-                    matrix[i * matrix_n + j] = matrix[i * matrix_n + j] + 1
+        # 1. A -> A: diagonal, currently has this SDK
+        for sdk_id in has:
+            add(sdk_id, sdk_id)
 
-        if len(app["had"]) > 0 and len(app["has"]) == 0:
-            for id_had in app["had"]:
-                i = sdk_index[id_had]
-                j = matrix_n - 1
-                matrix[i * matrix_n + j] = matrix[i * matrix_n + j] + 1
+        # 2. A -> B: switched, had selected SDKs and now has selected SDKs
+        if had and has:
+            for from_id in had:
+                for to_id in has:
+                    add(from_id, to_id)
 
-        if len(app["had"]) == 0 and len(app["has"]) > 0:
-            for id_has in app["has"]:
-                i = matrix_n - 1
-                j = sdk_index[id_has]
-                matrix[i * matrix_n + j] = matrix[i * matrix_n + j] + 1
+        # 3. A -> outside: had selected SDKs, currently has none
+        if had and not has:
+            for from_id in had:
+                add(from_id, None)
 
+        # 4. outside -> B: currently has selected SDKs, previously had none
+        if has and not had:
+            for to_id in has:
+                add(None, to_id)
+
+    # 5. outside -> outside: no rows for any selected SDK
     with closing(open_db()) as conn:
-        matrix[-1] = conn.execute("SELECT COUNT(*) FROM app").fetchone()[0] - len(apps)
+        total_apps = conn.execute("SELECT COUNT(*) FROM app").fetchone()[0]
+    matrix[outside * matrix_n + outside] = total_apps - len(apps)
 
     return matrix
 
 
 def get_examples(sdk_ids: list[int], from_id: int | None, to_id: int | None):
-    if from_id is None and to_id is None:
-        # Apps that have no relationship to any selected SDK.
+    matches = []
+    is_outside_outside = from_id is None and to_id is None
+
+    if not is_outside_outside:
+        for app_id, app in _group_apps(sdk_ids).items():
+            has = app["has"]
+            had = app["had"]
+
+            if from_id == to_id:
+                # 1. A -> A: diagonal, currently has this SDK
+                match = to_id in has
+            elif from_id is not None and to_id is not None:
+                # 2. A -> B: switched, had selected SDKs and now has selected SDKs
+                match = from_id in had and to_id in has
+            elif to_id is None:
+                # 3. A -> outside: had selected SDKs, currently has none
+                match = from_id in had and not has
+            else:
+                # 4. outside -> B: currently has selected SDKs, previously had none
+                match = not had and to_id in has
+
+            if match:
+                matches.append(app_id)
+
+    # 5. outside -> outside: no rows for any selected SDK
+    if is_outside_outside:
         with closing(open_db()) as conn:
             if not sdk_ids:
                 rows = conn.execute("SELECT id FROM app").fetchall()
@@ -111,23 +143,6 @@ def get_examples(sdk_ids: list[int], from_id: int | None, to_id: int | None):
                     f"(SELECT app_id FROM app_sdk WHERE sdk_id IN ({marks}))",
                     sdk_ids,
                 ).fetchall()
-        return [app_id for app_id, in rows]
-
-    matches = []
-    for app_id, app in _group_apps(sdk_ids).items():
-        had = app["had"]
-        has = app["has"]
-
-        if from_id == to_id:  # diagonal
-            match = to_id in has
-        elif from_id is None:  # not removed
-            match = not had and to_id in has
-        elif to_id is None:  # removed, has nothing
-            match = from_id in had and not has
-        else:  # switched
-            match = from_id in had and to_id in has
-
-        if match:
-            matches.append(app_id)
+        matches = [app_id for app_id, in rows]
 
     return matches
